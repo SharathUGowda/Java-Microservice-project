@@ -4,10 +4,12 @@ import com.springBootApplication.Java_SpringBoot_Project.model.Customer;
 import com.springBootApplication.Java_SpringBoot_Project.service.CustomerService;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 
@@ -46,5 +48,10 @@ public class CustomerController {
     public ResponseEntity<?> updateCustomer(@RequestBody Customer customer, @PathVariable("id") int CustomerId) {
         Customer update=customerService.updateCustomer(customer, CustomerId);
         return new ResponseEntity<>(update, HttpStatus.OK);
+    }
+
+    @GetMapping("/page")
+    public List<Customer> pageAndSortingCustomer(@RequestParam int page, @RequestParam int size){
+       return customerService.getAllPageAndSorting(page, size);
     }
 }

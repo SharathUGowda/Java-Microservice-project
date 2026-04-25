@@ -3,15 +3,10 @@ package com.springBootApplication.Java_SpringBoot_Project.service;
 import com.springBootApplication.Java_SpringBoot_Project.Exception.CustomerNotFoundException;
 import com.springBootApplication.Java_SpringBoot_Project.Repository.CustomerRepository;
 import com.springBootApplication.Java_SpringBoot_Project.model.Customer;
-import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
-import org.springframework.stereotype.Component;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Isolation;
 
 import java.util.List;
 
@@ -24,12 +19,12 @@ public class CustomerService {
 
 //    private static final Logger logger= LoggerFactory.getLogger(CustomerService.class);
 
-    @Autowired
+     @Autowired
     public CustomerService(CustomerRepository customerRepository) {
         this.customerRepository = customerRepository;
     }
 
-//    @Transactional(progration = Progration.REQUIRED, isolation = Isolation.READ_COMMITTED)
+    //    @Transactional(progration = Progration.REQUIRED, isolation = Isolation.READ_COMMITTED)
     public Customer addCustomer(Customer customer) {
         log.info("Added into DB");
         log.error("Adding in DB");
@@ -63,5 +58,9 @@ public class CustomerService {
 
     private boolean validateCustomername(String name){
         return  name !=null && !name.isEmpty();
+    }
+
+    public List<Customer> getAllPageAndSorting(int page, int size) {
+        return (List<Customer>) customerRepository.findAll(PageRequest.of(page, size));
     }
 }
