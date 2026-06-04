@@ -1,41 +1,37 @@
 package com.springBootApplication.Java_SpringBoot_Project.model;
 
-import org.springframework.security.core.*;
+import org.jspecify.annotations.Nullable;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
 
-public class CustomUserDetails implements UserDetails {
+public class UserPrincipal implements UserDetails {
 
-    private final String username;
-    private final String password;
-    private final String role;
+    private User user;
 
-    public CustomUserDetails(String username, String password, String role) {
-        this.username = username;
-        this.password = password;
-        this.role = role;
+    public UserPrincipal(User user) {
+        this.user = user;
     }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        // Convert role string into a GrantedAuthority
-        return Collections.singletonList(new SimpleGrantedAuthority(role));
+        return Collections.singleton(new SimpleGrantedAuthority("User"));
     }
 
     @Override
-    public String getPassword() {
-        return password;
+    public  String getPassword() {
+        return user.getPassword();
     }
 
     @Override
     public String getUsername() {
-        return username;
+        return user.getUsername();
     }
 
-    // These can be customized if you want account expiration/locking logic
     @Override
     public boolean isAccountNonExpired() {
         return true;
