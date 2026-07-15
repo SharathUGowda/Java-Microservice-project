@@ -1,35 +1,44 @@
-package com.springBootApplication.Java_SpringBoot_Project.model;
+package com.springBootApplication.Java_SpringBoot_Project.config;
 
+import com.springBootApplication.Java_SpringBoot_Project.model.UserInfo;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
-public class UserPrincipal implements UserDetails {
+public class UserInfoDeatils implements UserDetails {
 
-    private User user;
 
-    public UserPrincipal(User user) {
-        this.user = user;
+    private String name;
+    private String password;
+    private List<GrantedAuthority> authorities;
+
+    public UserInfoDeatils(UserInfo userInfo) {
+        name=userInfo.getName();
+        password=userInfo.getPassword();
+        authorities= Arrays.stream(userInfo.getRoles().split(","))
+                .map(SimpleGrantedAuthority::new).collect(Collectors.toList());
+
     }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return Collections.singleton(new SimpleGrantedAuthority("User"));
+        return authorities;
     }
 
     @Override
-    public  String getPassword() {
-        return user.getPassword();
+    public @Nullable String getPassword() {
+        return password;
     }
 
     @Override
     public String getUsername() {
-        return user.getUsername();
+        return name;
     }
 
     @Override

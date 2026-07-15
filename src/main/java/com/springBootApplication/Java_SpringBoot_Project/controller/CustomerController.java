@@ -1,9 +1,11 @@
 package com.springBootApplication.Java_SpringBoot_Project.controller;
 
+import com.springBootApplication.Java_SpringBoot_Project.dto.AuthRequest;
 import com.springBootApplication.Java_SpringBoot_Project.dto.CustomerRequestDto;
 import com.springBootApplication.Java_SpringBoot_Project.dto.CustomerResponseDto;
 import com.springBootApplication.Java_SpringBoot_Project.model.Customer;
 import com.springBootApplication.Java_SpringBoot_Project.service.CustomerService;
+import com.springBootApplication.Java_SpringBoot_Project.service.JwtService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -12,6 +14,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,9 +36,15 @@ public class CustomerController {
         this.customerService = customerService;
     }
 
+    @Autowired
+    private JwtService jwtService;
+
+    private AuthenticationManager authenticationManager;
+
 
     @PostMapping("/addCustomer")
     @Operation(summary = "Post a Customer")
+    @PreAuthorize("hasAuthority('ROLE_USER')")
     public ResponseEntity<CustomerResponseDto> addCustomer(@Valid @RequestBody CustomerRequestDto customerRequestDto) {
      CustomerResponseDto saveCustomer=customerService.addCustomer(customerRequestDto);
 
@@ -40,6 +53,7 @@ public class CustomerController {
 
     @GetMapping("/getCustomer")
     @Operation(summary = "Get a Customer")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<List<CustomerResponseDto>> getCustomer(){
         List<CustomerResponseDto> customerDto = customerService.getCustomer();
         return new ResponseEntity<>(customerDto, HttpStatus.OK);
@@ -47,6 +61,7 @@ public class CustomerController {
 
     @PutMapping("/updateCustomer/{customerId}")
     @Operation(summary = "Update the customer")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<CustomerResponseDto> updateCust(@PathVariable int customerId, @Validated({
         Default.class})
      @RequestBody CustomerRequestDto customerRequestDto) {
@@ -56,9 +71,22 @@ public class CustomerController {
 
     @DeleteMapping("/deleteCustomer/{customerId}")
     @Operation(summary = "Delete a customer")
+    @PreAuthorize("hasAuthority('ROLE_USER')")
     public ResponseEntity<Void> deleteCustomer(@PathVariable int customerId){
         customerService.deleteCustomer(customerId);
         return ResponseEntity.noContent().build();
+    }
+
+
+     @PostMapping("/authenticate")
+    public String authenticationForToken(@RequestBody AuthRequest authRequest){
+         Authentication authenticate = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(authRequest.getUsername(), authRequest.getPassword()));
+
+         if(authenticate.isAuthenticated()) {
+             return jwtService.generateToken(authRequest.getUsername());
+         }else {
+             throw new UsernameNotFoundException("invalid user request!");
+         }
     }
 
 //    @GetMapping("/getCustomer/{id}")
